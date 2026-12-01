@@ -487,7 +487,7 @@ function rotate(src,cb){const im=new Image();im.onerror=()=>cb(null);im.onload=(
 function renderGal(){S.gallery=(S.gallery||[]).map(gNorm).filter(Boolean);const g=S.gallery,el=$('gal');
   if(!g.length){el.innerHTML=`<button class="gempty" data-gal="new">${ico.cam}<b>Adicionar foto</b><span>Toque para escolher da galeria</span></button>`;return}
   if(galPos>=g.length)galPos=g.length-1;
-  el.innerHTML=`<div class="gs" id="gs">${g.map((p,i)=>`<button data-gal="${i}" aria-label="Ajustar foto ${i+1}"><img src="${p.src}" style="${gStyle(p)}" alt=""></button>`).join('')}</div><button class="gadd" data-gal="new" aria-label="Adicionar outra foto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>${g.length>1?`<div class="gdots">${g.map((_,i)=>`<i class="${i===galPos?'on':''}"></i>`).join('')}</div>`:''}`;
+  el.innerHTML=`<div class="gs" id="gs">${g.map((p,i)=>`<button data-gal="${i}" aria-label="Ajustar foto ${i+1}"><img src="${p.src}" style="${gStyle(p)}" alt=""></button>`).join('')}</div>${g.length>1?`<div class="gdots">${g.map((_,i)=>`<i class="${i===galPos?'on':''}"></i>`).join('')}</div>`:''}`;
   const gs=$('gs');requestAnimationFrame(()=>{gs.scrollLeft=galPos*gs.clientWidth});
   gs.addEventListener('scroll',()=>{const i=Math.round(gs.scrollLeft/Math.max(1,gs.clientWidth));if(i!==galPos){galPos=i;el.querySelectorAll('.gdots i').forEach((d,j)=>d.classList.toggle('on',j===i))}},{passive:true})}
 $('cphIn').onchange=e=>{const f=e.target.files&&e.target.files[0];const k=galIdx;e.target.value='';if(!f||k===null)return;
@@ -498,7 +498,7 @@ function openGal(k){if(k==='new'){galIdx='new';$('cphIn').click();return}
   const i=+k,p0=gNorm((S.gallery||[])[i]);if(!p0)return;const p={...p0};
   sheet({title:'Ajustar foto',body:`<div class="adj" id="adj"><img id="adjI" src="${p.src}" alt="" draggable="false"></div><p class="note" style="margin:8px 0 0;text-align:center">Arraste a foto para escolher o que aparece</p>
     <div class="zr"><span>Zoom</span><input type="range" id="adjZ" min="1" max="3" step="0.01" value="${p.z}" aria-label="Zoom"><span id="adjZv">${Math.round(p.z*100)}%</span></div>
-    <div class="acts3"><button type="button" class="b bs" id="adjR">Girar</button><button type="button" class="b bs" id="cphT">Trocar</button><button type="button" class="b bs" id="cphR" style="color:var(--red)">Remover</button></div>`,
+    <div class="acts3"><button type="button" class="b bs" id="adjR">Girar</button><button type="button" class="b bs" id="cphT">Trocar</button><button type="button" class="b bs" id="cphR" style="color:var(--red)">Remover</button></div><button type="button" class="b add" id="adjN" style="margin-bottom:12px">+ Adicionar outra foto</button>`,
     ok:'Salvar',save(){S.gallery[i]=gNorm(p)}});
   const img=$('adjI'),fr=$('adj'),z=$('adjZ');
   const ap=()=>{img.style.cssText=gStyle(p);z.style.setProperty('--v',((p.z-1)/2*100)+'%');$('adjZv').textContent=Math.round(p.z*100)+'%'};ap();
@@ -510,6 +510,7 @@ function openGal(k){if(k==='new'){galIdx='new';$('cphIn').click();return}
   z.oninput=e=>{p.z=cl(+e.target.value,1,3,1);ap()};
   $('adjR').onclick=()=>rotate(p.src,d=>{if(d){p.src=d;img.src=d}});
   $('cphT').onclick=()=>{galIdx=i;close();$('cphIn').click()};
+  $('adjN').onclick=()=>{galIdx='new';close();$('cphIn').click()};
   $('cphR').onclick=()=>{const [rm]=S.gallery.splice(i,1);close();commit();toast('Foto removida',()=>{S.gallery.splice(i,0,rm);commit()})}}
 
 /* ---------- eventos ---------- */
